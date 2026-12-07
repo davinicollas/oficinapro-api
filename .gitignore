@@ -1,0 +1,41 @@
+# Laravel
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/framework/cache/data
+/storage/framework/sessions
+/storage/framework/testing
+/storage/framework/views
+/storage/logs
+
+# Dependencias
+/node_modules
+/vendor
+
+# Variaveis de ambiente
+.env
+.env.backup
+.env.production
+.env.local
+.env.*.local
+
+# Testes e logs de ferramentas
+.phpunit.result.cache
+.phpunit.cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDEs
+Homestead.json
+Homestead.yaml
+auth.json
+/.fleet
+/.idea
+/.vscode
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
