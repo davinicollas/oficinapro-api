@@ -8,10 +8,10 @@ Stack: Laravel, Sanctum, MySQL, Docker Compose, PHPUnit, Laravel Pint.
 
 ## Épico 1 — Base do projeto
 
-- [ ] Criar projeto Laravel novo e repositório no GitHub
-- [ ] Docker Compose com PHP + MySQL subindo com um comando
-- [ ] .env.example completo e documentado
-- [ ] README inicial: o que é o projeto e como rodar
+- [x] Criar projeto Laravel novo e repositório no GitHub
+- [x] Docker Compose com PHP + MySQL subindo com um comando
+- [x] .env.example completo e documentado
+- [x] README inicial: o que é o projeto e como rodar
 
 ## Épico 2 — Autenticação e perfis
 
