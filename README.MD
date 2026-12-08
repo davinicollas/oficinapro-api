@@ -1,71 +1,154 @@
-# Backlog — API Laravel de ordens de serviço para oficina
+# OficinaPro API
 
-Projeto de portfólio: API REST em Laravel onde o cliente cadastra o carro,
-a oficina abre a ordem de serviço (OS), registra diagnóstico, peças e mão
-de obra, muda o status e o cliente acompanha pelo login dele.
+API REST em Laravel para gerenciamento de oficinas, clientes, veiculos e ordens de servico.
 
-Stack: Laravel, Sanctum, MySQL, Docker Compose, PHPUnit, Laravel Pint.
+## Stack
 
-## Épico 1 — Base do projeto
+- Laravel 9
+- PHP 8.1
+- Laravel Sanctum
+- MySQL 8
+- Docker Compose
+- Vite
+- PHPUnit
 
-- [x] Criar projeto Laravel novo e repositório no GitHub
-- [x] Docker Compose com PHP + MySQL subindo com um comando
-- [x] .env.example completo e documentado
-- [x] README inicial: o que é o projeto e como rodar
+## Requisitos
 
-## Épico 2 — Autenticação e perfis
+- Docker Desktop e Docker Compose
+- PHP 8.1+ e Composer (apenas para executar fora do Docker)
+- Node.js e npm (para compilar os assets)
 
-- [ ] Cadastro e login com Sanctum (token)
-- [ ] Logout revogando o token
-- [ ] Perfis de usuário: cliente e oficina
-- [ ] Rotas protegidas: sem token retorna 401
-- [ ] Teste automatizado do fluxo de login e do 401
+## Configuracao com Docker
 
-## Épico 3 — Veículos
+1. Copie o arquivo de ambiente, se necessario:
 
-- [ ] Migration, model e relacionamento usuário → veículos
-- [ ] CRUD de veículos do cliente (placa, modelo, ano)
-- [ ] Validação com Form Request (placa única por cliente)
-- [ ] Cliente só enxerga os próprios veículos (Policy)
-- [ ] Testes dos endpoints de veículos
+```bash
+copy .env.example .env
+```
 
-## Épico 4 — Ordens de serviço
+2. Garanta que o `.env` contenha:
 
-- [ ] Migration e model da OS (veículo, descrição do problema, status)
-- [ ] Oficina cria OS para um veículo
-- [ ] Status da OS: aguardando, em_servico, pronto, entregue
-- [ ] Regra: status só avança na ordem, sem pular etapa
-- [ ] Cliente lista e acompanha as próprias OS
-- [ ] Filtros por status e paginação na listagem
-- [ ] Testes da criação e da transição de status
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=root
+DB_PASSWORD=secret
+```
 
-## Épico 5 — Itens da OS (peças e mão de obra)
+3. Suba os servicos:
 
-- [ ] Migration e model de itens (tipo: peça ou serviço, descrição, valor)
-- [ ] Oficina adiciona e remove itens da OS
-- [ ] Total da OS calculado a partir dos itens
-- [ ] Regra: OS entregue não aceita novos itens
-- [ ] Testes do cálculo do total e da regra acima
+```bash
+docker compose up -d --build
+```
 
-## Épico 6 — Qualidade e publicação
+4. Execute as migrations dentro do container PHP:
 
-- [ ] Respostas padronizadas com API Resources
-- [ ] Seeders com dados de exemplo (1 oficina, 2 clientes, carros e OS)
-- [ ] Cobertura de testes nos endpoints principais
-- [ ] Código formatado com Laravel Pint
-- [ ] README completo: rotas, exemplos de requisição e resposta
-- [ ] README também em inglês
-- [ ] Publicar repositório e fixar no perfil do GitHub
+```bash
+docker compose exec app php artisan migrate
+```
 
-## Depois do MVP (só se sobrar fôlego)
+5. Compile o front-end:
 
-- [ ] Notificação por e-mail/fila quando a OS ficar pronta
-- [ ] Upload de foto do veículo ou do serviço
-- [ ] Relatório simples: OS por mês e faturamento
-- [ ] Documentação da API com Swagger/OpenAPI
+```bash
+npm install
+npm run build
+```
 
-## Critério de pronto do MVP
+A aplicacao fica disponivel em <http://localhost>.
 
-Épicos 1 a 6 concluídos, projeto rodando com um comando, testes passando
-e README explicando como usar. Aí sim entra no currículo como projeto
-pessoal em Laravel.
+## Execucao local sem Docker
+
+Para executar o Laravel diretamente no Windows, use no `.env`:
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+```
+
+Com o MySQL ativo, execute:
+
+```bash
+php artisan optimize:clear
+php artisan migrate
+php artisan serve
+```
+
+## Front-end
+
+- `/`: pagina inicial com botoes Entrar e Cadastrar.
+- `/login`: login do usuario.
+- `/cadastro`: cadastro de usuario.
+- `/cadastrarOficina`: cadastro de oficina autenticada.
+
+Depois do login, a pagina principal mostra o usuario, o e-mail, a oficina cadastrada, o teste de ordens e o logout.
+
+## API
+
+| Metodo | Rota | Descricao | Autenticacao |
+| --- | --- | --- | --- |
+| POST | `/api/register` | Cadastra usuario e retorna token | Nao |
+| POST | `/api/login` | Autentica usuario e retorna token | Nao |
+| POST | `/api/logout` | Revoga o token atual | Bearer |
+| GET | `/api/user` | Retorna o usuario autenticado | Bearer |
+| POST | `/api/cadastrarOficina` | Cadastra uma oficina sem senha | Bearer |
+| GET | `/api/orders` | Testa uma rota protegida por abilities | Bearer |
+
+### Cadastro de usuario
+
+```json
+{
+  "name": "Davi",
+  "email": "davi@example.com",
+  "password": "password123",
+  "password_confirmation": "password123"
+}
+```
+
+### Cadastro de oficina
+
+```json
+{
+  "name": "Oficina Central",
+  "email": "contato@oficinacentral.com",
+  "proprietario": "Davi"
+}
+```
+
+Envie o token do usuario no cabecalho:
+
+```text
+Authorization: Bearer SEU_TOKEN
+```
+
+## Testes e validacao
+
+```bash
+php artisan test
+php artisan view:cache
+npm run build
+```
+
+## Status do projeto
+
+- [x] Docker Compose com PHP, Nginx e MySQL
+- [x] Cadastro e login de usuarios com Sanctum
+- [x] Logout revogando token
+- [x] Paginas de welcome, login e cadastro
+- [x] Cadastro de oficina sem senha
+- [x] Migration da tabela `oficinas`
+- [x] Rota protegida por token e abilities
+- [x] Build do front-end com Vite
+- [x] Testes automatizados basicos
+- [ ] Clientes e veiculos vinculados a uma oficina
+- [ ] Ordens de servico
+- [ ] Itens, pecas e mao de obra
+- [ ] Testes completos dos endpoints
+
+## Proximos passos
+
+1. Criar os models e migrations de clientes e veiculos.
+2. Vincular clientes e veiculos a uma oficina.
+3. Criar ordens de servico e seus status.
+4. Adicionar testes de autenticacao e autorizacao.
