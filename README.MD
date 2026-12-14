@@ -49,14 +49,16 @@ docker compose up -d --build
 docker compose exec app php artisan migrate
 ```
 
-5. Compile o front-end:
+5. Em outro terminal, inicie o Vite para acompanhar as alteracoes do front-end:
 
 ```bash
 npm install
-npm run build
+npm run dev
 ```
 
-A aplicacao fica disponivel em <http://localhost>.
+Mantenha esse comando rodando enquanto desenvolve. O Vite atualiza os arquivos do front-end ao salvar; pressione `Ctrl+C` para parar. A aplicacao fica disponivel em <http://localhost>.
+
+Para gerar os arquivos finais sem o servidor de desenvolvimento, execute `npm run build`.
 
 ## Execucao local sem Docker
 

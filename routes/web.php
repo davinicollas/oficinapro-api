@@ -33,3 +33,8 @@ Route::get('/cadastrarOficina', function () {
     return view('cadastrarOficina');
 });
 
+// Exibe o formulario de edicao da oficina do usuario autenticado.
+Route::get('/editarOficina', function () {
+    return view('editarOficina');
+});
+

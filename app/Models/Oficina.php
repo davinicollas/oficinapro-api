@@ -16,8 +16,10 @@ class Oficina extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'user_id',
         'name',
         'email',
         'proprietario',
+        'excluido'
     ];
 }

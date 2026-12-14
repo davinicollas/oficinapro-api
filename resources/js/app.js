@@ -6,6 +6,8 @@ const authBox = document.querySelector("#auth-box");
 const landingCard = document.querySelector("#landing-card");
 const profileBox = document.querySelector("#profile-box");
 const profile = document.querySelector("#profile");
+const oficinaBox = document.querySelector("#oficinaBox");
+const oficina = document.querySelector("#oficina");
 const tokenKey = "oficinapro_token";
 
 function setMessage(text, success = false) {
@@ -44,7 +46,9 @@ async function showProfile() {
     if (!profile || !profileBox) return;
 
     const data = await request("/user");
-    const oficina = JSON.parse(localStorage.getItem("oficinapro_oficina") || "null");
+    const oficina = JSON.parse(
+        localStorage.getItem("oficinapro_oficina") || "null",
+    );
     profile.innerHTML = `<strong>Usuario: ${data.name}</strong><br><span>E-mail: ${data.email}</span>${oficina ? `<br><span>Oficina: ${oficina.name}</span>` : ""}`;
     authBox?.classList.add("hidden");
     landingCard?.classList.add("hidden");
@@ -66,6 +70,7 @@ document.querySelectorAll(".tab").forEach((tab) =>
 );
 
 const loginPanel = document.querySelector("#login-panel");
+const editOficinaPanel = document.querySelector("#oficina-edit-panel");
 const registerPanel = document.querySelector(
     "#register-panel, #oficina-register-panel",
 );
@@ -103,7 +108,10 @@ registerPanel?.addEventListener("submit", async (event) => {
             return;
         }
 
-        localStorage.setItem("oficinapro_oficina", JSON.stringify(data.oficina));
+        localStorage.setItem(
+            "oficinapro_oficina",
+            JSON.stringify(data.oficina),
+        );
         window.location.href = "/";
     } catch (error) {
         setMessage(error.message);
@@ -123,9 +131,71 @@ document
 
 document
     .querySelector("#cadastrarOficina-button")
-    ?.addEventListener("click", () => {
-        window.location.href = "/cadastrarOficina";
+    ?.addEventListener("click", async () => {
+        try {
+            const data = await request("/user");
+            sessionStorage.setItem("oficinapro_proprietario", data.name);
+            window.location.href = "/cadastrarOficina";
+        } catch (error) {
+            setMessage(error.message);
+        }
     });
+
+document
+    .querySelector("#editarOficina-button")
+    ?.addEventListener("click", () => {
+        window.location.href = "/editarOficina";
+    });
+
+if (registerPanel?.id === "oficina-register-panel") {
+    const proprietario = registerPanel.elements.namedItem("proprietario");
+    const nomeProprietario = sessionStorage.getItem("oficinapro_proprietario");
+
+    if (proprietario && nomeProprietario) {
+        proprietario.value = nomeProprietario;
+        sessionStorage.removeItem("oficinapro_proprietario");
+    }
+}
+
+if (editOficinaPanel) {
+    request("/oficina")
+        .then(({ oficina }) => {
+            editOficinaPanel.elements.namedItem("name").value = oficina.name;
+            editOficinaPanel.elements.namedItem("email").value = oficina.email;
+            editOficinaPanel.elements.namedItem("proprietario").value =
+                oficina.proprietario || "";
+        })
+        .catch((error) => setMessage(error.message));
+
+    editOficinaPanel.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        try {
+            const data = await request("/oficina", {
+                method: "PUT",
+                body: JSON.stringify(formData(editOficinaPanel)),
+            });
+            localStorage.setItem(
+                "oficinapro_oficina",
+                JSON.stringify(data.oficina),
+            );
+            window.location.href = "/";
+        } catch (error) {
+            setMessage(error.message);
+        }
+    });
+}
+
+async function showOficina() {
+    if (!oficinaBox || !oficina) return;
+
+    const data = await request("/Oficina");
+
+    profile.innerHTML = `<strong>Usuario: ${data.name}</strong><br><span>E-mail: ${data.email}</span>${oficina ? `<br><span>Oficina: ${oficina.name}</span>` : ""}`;
+    authBox?.classList.add("hidden");
+    landingCard?.classList.add("hidden");
+    profileBox.classList.remove("hidden");
+}
 
 document
     .querySelector("#logout-button")
@@ -144,4 +214,8 @@ document
 
 if (localStorage.getItem(tokenKey) && profile && profileBox) {
     showProfile().catch(() => localStorage.removeItem(tokenKey));
+}
+
+if (localStorage.getItem(tokenKey) && oficina && oficinaBox) {
+    showOficina().catch(() => localStorage.removeItem(tokenKey));
 }

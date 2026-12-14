@@ -26,6 +26,8 @@
             <button id="orders-button" type="button">Testar ordens</button>
             <button id="logout-button" type="button">Logout</button>
             <button id="cadastrarOficina-button" type="button">Cadastrar Oficina</button>
+            <button id="editarOficina-button" type="button">Editar Oficina</button>
+
         </div>
     </div>
 </main>

@@ -87,6 +87,10 @@ Route::post('/tokens/create', function (Request $request) {
 
 // Cria uma oficina após validar seus dados e impedir e-mails duplicados.
 Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $request) {
+    if (Oficina::where('user_id', $request->user()->id)->exists()) {
+        return response()->json(['message' => 'Voce ja possui uma oficina cadastrada.'], 409);
+    }
+
     $data = $request->validate([
         'name' => ['required', 'string', 'max:255'],
         'email' => ['required', 'email', 'max:255', 'unique:oficinas,email'],
@@ -94,6 +98,7 @@ Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $
     ]);
 
     $oficina = Oficina::create([
+        'user_id' => $request->user()->id,
         'name' => $data['name'],
         'email' => $data['email'],
         'proprietario' => $data['proprietario'] ?? null,
@@ -102,6 +107,36 @@ Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $
     return response()->json([
         'oficina' => $oficina,
     ], 201);
+});
+
+// Retorna a oficina vinculada ao usuario autenticado.
+Route::middleware('auth:sanctum')->get('/oficina', function (Request $request) {
+    $oficina = Oficina::where('user_id', $request->user()->id)->first();
+
+    if (!$oficina) {
+        return response()->json(['message' => 'Nenhuma oficina vinculada a este usuario.'], 404);
+    }
+
+    return response()->json(['oficina' => $oficina]);
+});
+
+// Atualiza somente a oficina do usuario autenticado.
+Route::middleware('auth:sanctum')->put('/oficina', function (Request $request) {
+    $oficina = Oficina::where('user_id', $request->user()->id)->first();
+
+    if (!$oficina) {
+        return response()->json(['message' => 'Nenhuma oficina vinculada a este usuario.'], 404);
+    }
+
+    $data = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'email', 'max:255', 'unique:oficinas,email,' . $oficina->id],
+        'proprietario' => ['nullable', 'string', 'max:255'],
+    ]);
+
+    $oficina->update($data);
+
+    return response()->json(['oficina' => $oficina->fresh()]);
 });
 
 // Confirma acesso quando o token possui as duas abilities requeridas.

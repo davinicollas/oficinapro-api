@@ -17,7 +17,7 @@
         <form id="oficina-register-panel">
             <label>Nome <input name="name" type="text" required autocomplete="name"></label>
             <label>E-mail <input name="email" type="email" required autocomplete="email"></label>
-            <label>Proprietario <input name="proprietario" type="text" autocomplete="name"></label>
+            <label>Proprietário <input name="proprietario" type="text" autocomplete="name" readonly></label>
             <button class="primary" type="submit">Cadastrar oficina</button>
         </form>
     </section>
