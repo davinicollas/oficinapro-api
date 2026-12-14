@@ -2,6 +2,10 @@
 
 use App\Models\Oficina;
 use App\Models\User;
+use App\Http\Controllers\OficinaController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\LoginController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -12,47 +16,10 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 // Valida e cria um usuário, devolvendo um token para iniciar a sessão da API.
-Route::post('/register', function (Request $request) {
-    $data = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-        'password' => ['required', 'string', 'min:8', 'confirmed'],
-    ]);
-
-    $user = User::create([
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'password' => Hash::make($data['password']),
-    ]);
-
-    $token = $user->createToken('api-token')->plainTextToken;
-
-    return response()->json([
-        'user' => $user,
-        'token' => $token,
-    ], 201);
-});
+Route::post('/register', [UserController::class, 'insert']);
 
 // Confere as credenciais e emite um novo token de acesso.
-Route::post('/login', function (Request $request) {
-    $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required', 'string'],
-    ]);
-
-    $user = User::where('email', $credentials['email'])->first();
-
-    if (!$user || !Hash::check($credentials['password'], $user->password)) {
-        return response()->json(['message' => 'Credenciais invalidas.'], 401);
-    }
-
-    $token = $user->createToken('api-token')->plainTextToken;
-
-    return response()->json([
-        'user' => $user,
-        'token' => $token,
-    ]);
-});
+Route::post('/login',[LoginController::class, 'post']);
 
 // Revoga somente o token usado na requisição atual.
 Route::middleware('auth:sanctum')->post('/logout', function (Request $request) {
@@ -86,50 +53,13 @@ Route::post('/tokens/create', function (Request $request) {
 
 
 // Cria uma oficina após validar seus dados e impedir e-mails duplicados.
-Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $request) {
-    $data = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'email', 'max:255', 'unique:oficinas,email'],
-        'proprietario' => ['nullable', 'string', 'max:255'],
-    ]);
-
-    $oficina = Oficina::create([
-        'user_id' => $request->user()->id,
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'proprietario' => $data['proprietario'] ?? null,
-    ]);
-
-    return response()->json([
-        'oficina' => $oficina,
-    ], 201);
-});
-
 // Lista as oficinas vinculadas ao usuario autenticado.
-Route::middleware('auth:sanctum')->get('/oficinas', function (Request $request) {
-    return response()->json([
-        'oficinas' => Oficina::where('user_id', $request->user()->id)->orderBy('name')->get(),
-    ]);
-});
+Route::middleware('auth:sanctum')->get('/oficinas', [OficinaController::class, 'index']);
 
 // Atualiza somente uma oficina vinculada ao usuario autenticado.
-Route::middleware('auth:sanctum')->put('/oficinas/{id}', function (Request $request, $id) {
-    $oficina = Oficina::where('user_id', $request->user()->id)->find($id);
+Route::middleware('auth:sanctum')->put('/oficinas/{id}', [OficinaController::class, 'update']);
 
-    if (!$oficina) {
-        return response()->json(['message' => 'Nenhuma oficina vinculada a este usuario.'], 404);
-    }
-
-    $data = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'email', 'max:255', 'unique:oficinas,email,' . $oficina->id],
-        'proprietario' => ['nullable', 'string', 'max:255'],
-    ]);
-
-    $oficina->update($data);
-
-    return response()->json(['oficina' => $oficina->fresh()]);
-});
+Route::middleware('auth:sanctum')->post('/cadastrarOficina', [OficinaController::class, 'insert']);
 
 // Confirma acesso quando o token possui as duas abilities requeridas.
 Route::get('/orders', function () {

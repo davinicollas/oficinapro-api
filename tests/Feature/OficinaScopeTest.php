@@ -121,4 +121,50 @@ class OficinaScopeTest extends TestCase // Declara os testes de isolamento das o
             ->assertOk() // Confirma que a API respondeu com HTTP 200.
             ->assertJsonPath('oficinas.0.name', $nomeComScript); // Confirma que a API retorna o conteúdo literal sem transformá-lo em HTML.
     } // Finaliza o teste de nome com conteúdo que parece script.
+
+    public function test_post_cria_oficina_vinculada_ao_usuario_e_permite_varias(): void // Verifica o cadastro autenticado e o vínculo do dono.
+    { // Inicia o teste de criação de oficina pela API.
+        $usuario = User::factory()->create(); // Cria o usuário que fará o cadastro.
+        Sanctum::actingAs($usuario); // Autentica o usuário no endpoint protegido.
+
+        $this->postJson('/api/cadastrarOficina', [ // Envia os dados válidos da primeira oficina.
+            'name' => 'Oficina Um', // Envia um nome válido para a primeira oficina.
+            'email' => 'um@example.com', // Envia um e-mail válido e ainda não cadastrado.
+            'proprietario' => 'Pessoa Dono', // Envia o proprietário opcional.
+        ])->assertCreated() // Confirma que a API respondeu HTTP 201.
+            ->assertJsonPath('oficina.user_id', $usuario->id); // Confirma que a oficina foi associada ao usuário autenticado.
+
+        $this->postJson('/api/cadastrarOficina', [ // Envia um segundo cadastro para a mesma conta.
+            'name' => 'Oficina Dois', // Envia um nome válido para a segunda oficina.
+            'email' => 'dois@example.com', // Envia outro e-mail único.
+            'proprietario' => 'Pessoa Dono', // Reutiliza o proprietário sem restringir a quantidade de oficinas.
+        ])->assertCreated(); // Confirma que o usuário pode cadastrar várias oficinas.
+
+        $this->assertDatabaseCount('oficinas', 2); // Confirma que os dois cadastros foram persistidos.
+    } // Finaliza o teste de cadastro autenticado e múltiplo.
+
+    public function test_post_rejeita_campos_invalidos_e_email_duplicado(): void // Verifica as regras de validação do cadastro.
+    { // Inicia o teste de validação do POST.
+        $usuario = User::factory()->create(); // Cria o usuário que fará as tentativas de cadastro.
+        Sanctum::actingAs($usuario); // Autentica o usuário no endpoint protegido.
+
+        $this->postJson('/api/cadastrarOficina', [ // Envia dados incompletos e com formato de e-mail inválido.
+            'name' => '', // Envia nome vazio para acionar a regra required.
+            'email' => 'email-invalido', // Envia e-mail fora do formato válido.
+        ])->assertUnprocessable() // Confirma que a API respondeu HTTP 422.
+            ->assertJsonValidationErrors(['name', 'email']); // Confirma que a resposta aponta os dois campos inválidos.
+
+        Oficina::create([ // Cria uma oficina para testar a regra de e-mail único.
+            'user_id' => $usuario->id, // Vincula o e-mail existente à conta autenticada.
+            'name' => 'Oficina Existente', // Define o nome do registro que já existe.
+            'email' => 'existente@example.com', // Reserva o e-mail usado na próxima tentativa.
+            'proprietario' => null, // Mantém o proprietário opcional sem valor.
+        ]); // Finaliza a criação da oficina com e-mail duplicado.
+
+        $this->postJson('/api/cadastrarOficina', [ // Tenta cadastrar outra oficina usando o mesmo e-mail.
+            'name' => 'Outra Oficina', // Envia um nome válido para isolar a falha no e-mail.
+            'email' => 'existente@example.com', // Reutiliza o e-mail que já está cadastrado.
+        ])->assertUnprocessable() // Confirma que a duplicidade é rejeitada com HTTP 422.
+            ->assertJsonValidationErrors(['email']); // Confirma que a validação identifica o campo de e-mail.
+    } // Finaliza o teste das validações do POST.
 } // Finaliza a classe de testes.

@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Oficina;
+use Illuminate\Http\Request;
+
+class OficinaController extends Controller
+{
+    public function index(Request $request)
+    {
+        return response()->json([
+            'oficinas' => Oficina::where('user_id', $request->user()->id)
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $oficina = Oficina::where('user_id', $request->user()->id)->find($id);
+
+        if (!$oficina) {
+            return response()->json([
+                'message' => 'Nenhuma oficina vinculada a este usuario.',
+            ], 404);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:oficinas,email,' . $oficina->id],
+            'proprietario' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $oficina->update($data);
+
+        return response()->json([
+            'message' => 'Oficina atualizada com sucesso!',
+            'oficina' => $oficina->fresh(),
+        ]);
+    }
+
+
+    public function insert(Request $request){
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:oficinas,email'],
+            'proprietario' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $oficina = Oficina::create([
+            'user_id' => $request->user()->id,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'proprietario' => $data['proprietario'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Oficina criada com sucesso!',
+            'oficina' => $oficina,
+        ]);
+    }
+}
