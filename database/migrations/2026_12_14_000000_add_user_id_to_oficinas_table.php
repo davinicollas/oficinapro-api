@@ -10,14 +10,12 @@ return new class extends Migration
     {
         Schema::table('oficinas', function (Blueprint $table) {
             $table->foreignId('user_id')->nullable()->after('id')->constrained()->cascadeOnDelete();
-            $table->unique('user_id');
         });
     }
 
     public function down()
     {
         Schema::table('oficinas', function (Blueprint $table) {
-            $table->dropUnique(['user_id']);
             $table->dropConstrainedForeignId('user_id');
         });
     }

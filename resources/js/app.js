@@ -6,8 +6,6 @@ const authBox = document.querySelector("#auth-box");
 const landingCard = document.querySelector("#landing-card");
 const profileBox = document.querySelector("#profile-box");
 const profile = document.querySelector("#profile");
-const oficinaBox = document.querySelector("#oficinaBox");
-const oficina = document.querySelector("#oficina");
 const tokenKey = "oficinapro_token";
 
 function setMessage(text, success = false) {
@@ -46,10 +44,21 @@ async function showProfile() {
     if (!profile || !profileBox) return;
 
     const data = await request("/user");
-    const oficina = JSON.parse(
-        localStorage.getItem("oficinapro_oficina") || "null",
-    );
-    profile.innerHTML = `<strong>Usuario: ${data.name}</strong><br><span>E-mail: ${data.email}</span>${oficina ? `<br><span>Oficina: ${oficina.name}</span>` : ""}`;
+    const { oficinas } = await request("/oficinas");
+    const nomeUsuario = document.createElement("strong");
+    nomeUsuario.textContent = `Usuario: ${data.name}`;
+
+    const emailUsuario = document.createElement("span");
+    emailUsuario.textContent = `E-mail: ${data.email}`;
+
+    profile.replaceChildren(nomeUsuario, document.createElement("br"), emailUsuario);
+
+    if (oficinas.length) {
+        const listaOficinas = document.createElement("span");
+        listaOficinas.textContent = `Oficinas: ${oficinas.map((item) => item.name).join(", ")}`;
+        profile.append(document.createElement("br"), listaOficinas);
+    }
+
     authBox?.classList.add("hidden");
     landingCard?.classList.add("hidden");
     profileBox.classList.remove("hidden");
@@ -158,43 +167,62 @@ if (registerPanel?.id === "oficina-register-panel") {
 }
 
 if (editOficinaPanel) {
-    request("/oficina")
-        .then(({ oficina }) => {
-            editOficinaPanel.elements.namedItem("name").value = oficina.name;
-            editOficinaPanel.elements.namedItem("email").value = oficina.email;
-            editOficinaPanel.elements.namedItem("proprietario").value =
-                oficina.proprietario || "";
+    const seletorOficina = editOficinaPanel.elements.namedItem("oficina_id");
+    let oficinasDisponiveis = [];
+
+    const preencherCamposOficina = (idSelecionado) => {
+        const oficina = oficinasDisponiveis.find(
+            (item) => String(item.id) === String(idSelecionado),
+        );
+        if (!oficina) return;
+
+        editOficinaPanel.elements.namedItem("name").value = oficina.name;
+        editOficinaPanel.elements.namedItem("email").value = oficina.email;
+        editOficinaPanel.elements.namedItem("proprietario").value =
+            oficina.proprietario || "";
+    };
+
+    request("/oficinas")
+        .then(({ oficinas }) => {
+            oficinasDisponiveis = oficinas;
+            seletorOficina.replaceChildren();
+
+            if (!oficinasDisponiveis.length) {
+                seletorOficina.add(new Option("Nenhuma oficina cadastrada", ""));
+                editOficinaPanel.querySelectorAll("input, button").forEach((element) => {
+                    element.disabled = true;
+                });
+                return;
+            }
+
+            oficinasDisponiveis.forEach((oficina) => {
+                seletorOficina.add(new Option(oficina.name, oficina.id));
+            });
+            preencherCamposOficina(seletorOficina.value);
         })
         .catch((error) => setMessage(error.message));
+
+    seletorOficina.addEventListener("change", () => {
+        preencherCamposOficina(seletorOficina.value);
+    });
 
     editOficinaPanel.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         try {
-            const data = await request("/oficina", {
+            const oficinaId = seletorOficina.value;
+            const payload = formData(editOficinaPanel);
+            delete payload.oficina_id;
+            const data = await request(`/oficinas/${oficinaId}`, {
                 method: "PUT",
-                body: JSON.stringify(formData(editOficinaPanel)),
+                body: JSON.stringify(payload),
             });
-            localStorage.setItem(
-                "oficinapro_oficina",
-                JSON.stringify(data.oficina),
-            );
+            setMessage(`Oficina "${data.oficina.name}" atualizada.`, true);
             window.location.href = "/";
         } catch (error) {
             setMessage(error.message);
         }
     });
-}
-
-async function showOficina() {
-    if (!oficinaBox || !oficina) return;
-
-    const data = await request("/Oficina");
-
-    profile.innerHTML = `<strong>Usuario: ${data.name}</strong><br><span>E-mail: ${data.email}</span>${oficina ? `<br><span>Oficina: ${oficina.name}</span>` : ""}`;
-    authBox?.classList.add("hidden");
-    landingCard?.classList.add("hidden");
-    profileBox.classList.remove("hidden");
 }
 
 document
@@ -214,8 +242,4 @@ document
 
 if (localStorage.getItem(tokenKey) && profile && profileBox) {
     showProfile().catch(() => localStorage.removeItem(tokenKey));
-}
-
-if (localStorage.getItem(tokenKey) && oficina && oficinaBox) {
-    showOficina().catch(() => localStorage.removeItem(tokenKey));
 }

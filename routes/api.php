@@ -87,10 +87,6 @@ Route::post('/tokens/create', function (Request $request) {
 
 // Cria uma oficina após validar seus dados e impedir e-mails duplicados.
 Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $request) {
-    if (Oficina::where('user_id', $request->user()->id)->exists()) {
-        return response()->json(['message' => 'Voce ja possui uma oficina cadastrada.'], 409);
-    }
-
     $data = $request->validate([
         'name' => ['required', 'string', 'max:255'],
         'email' => ['required', 'email', 'max:255', 'unique:oficinas,email'],
@@ -109,20 +105,16 @@ Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $
     ], 201);
 });
 
-// Retorna a oficina vinculada ao usuario autenticado.
-Route::middleware('auth:sanctum')->get('/oficina', function (Request $request) {
-    $oficina = Oficina::where('user_id', $request->user()->id)->first();
-
-    if (!$oficina) {
-        return response()->json(['message' => 'Nenhuma oficina vinculada a este usuario.'], 404);
-    }
-
-    return response()->json(['oficina' => $oficina]);
+// Lista as oficinas vinculadas ao usuario autenticado.
+Route::middleware('auth:sanctum')->get('/oficinas', function (Request $request) {
+    return response()->json([
+        'oficinas' => Oficina::where('user_id', $request->user()->id)->orderBy('name')->get(),
+    ]);
 });
 
-// Atualiza somente a oficina do usuario autenticado.
-Route::middleware('auth:sanctum')->put('/oficina', function (Request $request) {
-    $oficina = Oficina::where('user_id', $request->user()->id)->first();
+// Atualiza somente uma oficina vinculada ao usuario autenticado.
+Route::middleware('auth:sanctum')->put('/oficinas/{id}', function (Request $request, $id) {
+    $oficina = Oficina::where('user_id', $request->user()->id)->find($id);
 
     if (!$oficina) {
         return response()->json(['message' => 'Nenhuma oficina vinculada a este usuario.'], 404);

@@ -15,6 +15,11 @@
         <h1>Editar Oficina</h1>
         <p class="form-intro">Atualize os dados da sua oficina.</p>
         <form id="oficina-edit-panel">
+            <label>Oficina
+                <select name="oficina_id" required>
+                    <option value="">Carregando oficinas...</option>
+                </select>
+            </label>
             <label>Nome <input name="name" type="text" required maxlength="255"></label>
             <label>E-mail <input name="email" type="email" required maxlength="255"></label>
             <label>Proprietário <input name="proprietario" type="text" maxlength="255"></label>

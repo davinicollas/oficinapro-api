@@ -88,24 +88,24 @@ Depois do login, a pagina principal mostra o usuario, o e-mail, a oficina cadast
 
 ## API
 
-| Metodo | Rota | Descricao | Autenticacao |
-| --- | --- | --- | --- |
-| POST | `/api/register` | Cadastra usuario e retorna token | Nao |
-| POST | `/api/login` | Autentica usuario e retorna token | Nao |
-| POST | `/api/tokens/create` | Emite token nomeado com abilities para ordens | Nao (credenciais obrigatorias) |
-| POST | `/api/logout` | Revoga o token atual | Bearer |
-| GET | `/api/user` | Retorna o usuario autenticado | Bearer |
-| POST | `/api/cadastrarOficina` | Cadastra uma oficina sem senha | Bearer |
-| GET | `/api/orders` | Testa uma rota protegida por abilities | Bearer |
+| Metodo | Rota                    | Descricao                                     | Autenticacao                   |
+| ------ | ----------------------- | --------------------------------------------- | ------------------------------ |
+| POST   | `/api/register`         | Cadastra usuario e retorna token              | Nao                            |
+| POST   | `/api/login`            | Autentica usuario e retorna token             | Nao                            |
+| POST   | `/api/tokens/create`    | Emite token nomeado com abilities para ordens | Nao (credenciais obrigatorias) |
+| POST   | `/api/logout`           | Revoga o token atual                          | Bearer                         |
+| GET    | `/api/user`             | Retorna o usuario autenticado                 | Bearer                         |
+| POST   | `/api/cadastrarOficina` | Cadastra uma oficina sem senha                | Bearer                         |
+| GET    | `/api/orders`           | Testa uma rota protegida por abilities        | Bearer                         |
 
 ### Cadastro de usuario
 
 ```json
 {
-  "name": "Davi",
-  "email": "davi@example.com",
-  "password": "password123",
-  "password_confirmation": "password123"
+    "name": "Davi",
+    "email": "davi@example.com",
+    "password": "password123",
+    "password_confirmation": "password123"
 }
 ```
 
@@ -113,9 +113,9 @@ Depois do login, a pagina principal mostra o usuario, o e-mail, a oficina cadast
 
 ```json
 {
-  "name": "Oficina Central",
-  "email": "contato@oficinacentral.com",
-  "proprietario": "Davi"
+    "name": "Oficina Central",
+    "email": "contato@oficinacentral.com",
+    "proprietario": "Davi"
 }
 ```
 
@@ -155,3 +155,7 @@ npm run build
 2. Vincular clientes e veiculos a uma oficina.
 3. Criar ordens de servico e seus status.
 4. Adicionar testes de autenticacao e autorizacao.
+
+## artefato
+
+https://muse.ai/library/artifacts/oficinapro-laravel
