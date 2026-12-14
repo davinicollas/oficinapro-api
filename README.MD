@@ -90,6 +90,7 @@ Depois do login, a pagina principal mostra o usuario, o e-mail, a oficina cadast
 | --- | --- | --- | --- |
 | POST | `/api/register` | Cadastra usuario e retorna token | Nao |
 | POST | `/api/login` | Autentica usuario e retorna token | Nao |
+| POST | `/api/tokens/create` | Emite token nomeado com abilities para ordens | Nao (credenciais obrigatorias) |
 | POST | `/api/logout` | Revoga o token atual | Bearer |
 | GET | `/api/user` | Retorna o usuario autenticado | Bearer |
 | POST | `/api/cadastrarOficina` | Cadastra uma oficina sem senha | Bearer |

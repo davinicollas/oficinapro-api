@@ -6,10 +6,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
+// Retorna os dados do usuário autenticado pelo token Sanctum.
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// Valida e cria um usuário, devolvendo um token para iniciar a sessão da API.
 Route::post('/register', function (Request $request) {
     $data = $request->validate([
         'name' => ['required', 'string', 'max:255'],
@@ -31,6 +33,7 @@ Route::post('/register', function (Request $request) {
     ], 201);
 });
 
+// Confere as credenciais e emite um novo token de acesso.
 Route::post('/login', function (Request $request) {
     $credentials = $request->validate([
         'email' => ['required', 'email'],
@@ -51,12 +54,14 @@ Route::post('/login', function (Request $request) {
     ]);
 });
 
+// Revoga somente o token usado na requisição atual.
 Route::middleware('auth:sanctum')->post('/logout', function (Request $request) {
     $request->user()->currentAccessToken()?->delete();
 
     return response()->json(['message' => 'Logout realizado com sucesso.']);
 });
 
+// Emite um token nomeado com as permissões usadas pelo endpoint de ordens.
 Route::post('/tokens/create', function (Request $request) {
     $credentials = $request->validate([
         'email' => ['required', 'email'],
@@ -80,6 +85,7 @@ Route::post('/tokens/create', function (Request $request) {
 
 
 
+// Cria uma oficina após validar seus dados e impedir e-mails duplicados.
 Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $request) {
     $data = $request->validate([
         'name' => ['required', 'string', 'max:255'],
@@ -98,6 +104,7 @@ Route::middleware('auth:sanctum')->post('/cadastrarOficina', function (Request $
     ], 201);
 });
 
+// Confirma acesso quando o token possui as duas abilities requeridas.
 Route::get('/orders', function () {
     return response()->json(['message' => 'Acesso autorizado.']);
 })->middleware(['auth:sanctum', 'abilities:check-status,place-orders']);

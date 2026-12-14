@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /** Cria a tabela de oficinas com os campos usados pelo cadastro. */
     public function up()
     {
         Schema::create('oficinas', function (Blueprint $table) {
@@ -20,6 +21,7 @@ return new class extends Migration
         });
     }
 
+    /** Remove a tabela de oficinas ao reverter esta migration. */
     public function down()
     {
         Schema::dropIfExists('oficinas');

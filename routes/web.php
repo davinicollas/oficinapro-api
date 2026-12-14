@@ -13,18 +13,22 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Exibe a página inicial do site.
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Exibe o formulário de login.
 Route::get('/login', function () {
     return view('login');
 });
 
+// Exibe o formulário de cadastro de usuário.
 Route::get('/cadastro', function () {
     return view('cadastro');
 });
 
+// Exibe o formulário de cadastro de oficina.
 Route::get('/cadastrarOficina', function () {
     return view('cadastrarOficina');
 });
