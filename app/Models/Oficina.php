@@ -20,6 +20,13 @@ class Oficina extends Model
         'name',
         'email',
         'proprietario',
-        'excluido'
+        'excluido',
+        'tel',
+        'cnpj',
+        'horario',
+        'end', 
+        'cidade',   
+        'uf' ,
+        'cep'  
     ];
 }

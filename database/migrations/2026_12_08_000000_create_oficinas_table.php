@@ -14,8 +14,14 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
             $table->string('proprietario')->nullable();
+            $table->string('tel')->nullable();
+            $table->string('cnpj')->nullable();
+            $table->string('horario')->nullable();
+            $table->string('end')->nullable();
+            $table->string('cidade')->nullable();
+            $table->string('uf')->nullable();
+            $table->string('cep')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -24,6 +30,6 @@ return new class extends Migration
     /** Remove a tabela de oficinas ao reverter esta migration. */
     public function down()
     {
-        Schema::dropIfExists('oficinas');
+            Schema::dropIfExists('oficinas');
     }
 };

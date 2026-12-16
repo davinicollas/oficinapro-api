@@ -6,21 +6,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /** Remove campos de autenticação que não são usados pelas oficinas. */
-    public function up()
+    public function up(): void
     {
         Schema::table('oficinas', function (Blueprint $table) {
-            $table->dropColumn(['password', 'email_verified_at', 'remember_token']);
+            $table->foreignId('user_id')
+                ->nullable()
+                ->constrained('users')
+                ->cascadeOnDelete();
         });
     }
 
-    /** Recria os campos removidos para permitir reverter a migration. */
-    public function down()
+    public function down(): void
     {
+        if (!Schema::hasColumn('oficinas', 'user_id')) {
+            return;
+        }
+
         Schema::table('oficinas', function (Blueprint $table) {
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
+            $table->dropForeign(['user_id']);
+            $table->dropColumn('user_id');
         });
     }
 };
