@@ -19,6 +19,8 @@ services:
       MYSQL_PASSWORD: secret
     ports:
       - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
 
   nginx:
     image: nginx:alpine
@@ -29,3 +31,6 @@ services:
       - "80:80"
     depends_on:
       - app
+
+volumes:
+  mysql_data:

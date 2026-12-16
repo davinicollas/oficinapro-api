@@ -40,30 +40,6 @@ function formData(form) {
     return Object.fromEntries(new FormData(form).entries());
 }
 
-async function showProfile() {
-    if (!profile || !profileBox) return;
-
-    const data = await request("/user");
-    const { oficinas } = await request("/oficinas");
-    const nomeUsuario = document.createElement("strong");
-    nomeUsuario.textContent = `Usuario: ${data.name}`;
-
-    const emailUsuario = document.createElement("span");
-    emailUsuario.textContent = `E-mail: ${data.email}`;
-
-    profile.replaceChildren(nomeUsuario, document.createElement("br"), emailUsuario);
-
-    if (oficinas.length) {
-        const listaOficinas = document.createElement("span");
-        listaOficinas.textContent = `Oficinas: ${oficinas.map((item) => item.name).join(", ")}`;
-        profile.append(document.createElement("br"), listaOficinas);
-    }
-
-    authBox?.classList.add("hidden");
-    landingCard?.classList.add("hidden");
-    profileBox.classList.remove("hidden");
-}
-
 document.querySelectorAll(".tab").forEach((tab) =>
     tab.addEventListener("click", () => {
         document
@@ -188,10 +164,14 @@ if (editOficinaPanel) {
             seletorOficina.replaceChildren();
 
             if (!oficinasDisponiveis.length) {
-                seletorOficina.add(new Option("Nenhuma oficina cadastrada", ""));
-                editOficinaPanel.querySelectorAll("input, button").forEach((element) => {
-                    element.disabled = true;
-                });
+                seletorOficina.add(
+                    new Option("Nenhuma oficina cadastrada", ""),
+                );
+                editOficinaPanel
+                    .querySelectorAll("input, button")
+                    .forEach((element) => {
+                        element.disabled = true;
+                    });
                 return;
             }
 
@@ -223,6 +203,34 @@ if (editOficinaPanel) {
             setMessage(error.message);
         }
     });
+}
+
+async function showProfile() {
+    if (!profile || !profileBox) return;
+
+    const data = await request("/user");
+    const { oficinas } = await request("/oficinas");
+    const nomeUsuario = document.createElement("strong");
+    nomeUsuario.textContent = `Usuario: ${data.name}`;
+
+    const emailUsuario = document.createElement("span");
+    emailUsuario.textContent = `E-mail: ${data.email}`;
+
+    profile.replaceChildren(
+        nomeUsuario,
+        document.createElement("br"),
+        emailUsuario,
+    );
+
+    if (oficinas.length) {
+        const listaOficinas = document.createElement("span");
+        listaOficinas.textContent = `Oficinas: ${oficinas.map((item) => item.name).join(", ")}`;
+        profile.append(document.createElement("br"), listaOficinas);
+    }
+
+    authBox?.classList.add("hidden");
+    landingCard?.classList.add("hidden");
+    profileBox.classList.remove("hidden");
 }
 
 document

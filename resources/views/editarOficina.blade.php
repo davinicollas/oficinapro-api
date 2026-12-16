@@ -20,10 +20,10 @@
                     <option value="">Carregando oficinas...</option>
                 </select>
             </label>
-            <label>Nome <input name="name" type="text" required maxlength="255"></label>
-            <label>E-mail <input name="email" type="email" required maxlength="255"></label>
-            <label>Proprietário <input name="proprietario" type="text" maxlength="255"></label>
-            <button class="primary" type="submit">Salvar alterações</button>
+                <label>Nome <input name="name" type="text" required maxlength="255"></label>
+                <label>E-mail <input name="email" type="email" required maxlength="255"></label>
+                <label>Proprietário <input name="proprietario" type="text" maxlength="255"></label>
+                <button class="primary" type="submit">Salvar alterações</button>
         </form>
     </section>
 </main>
