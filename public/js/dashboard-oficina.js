@@ -22,6 +22,7 @@ function oficinaTab(which) {
     if (cadastrar) {
         [
             "of-nome",
+            "of-prop",
             "of-email",
             "of-tel",
             "of-cnpj",
@@ -44,21 +45,17 @@ function preencherOficina(key) {
         document.getElementById("of-nome").value = o.name || "";
         document.getElementById("of-prop").value = o.proprietario || "";
         document.getElementById("of-email").value = o.email || "";
-        return;
+        document.getElementById("of-tel").value = o.tel || "";
+        document.getElementById("of-cnpj").value = o.cnpj || "";
+        document.getElementById("of-horario").value = o.horario || "";
+        document.getElementById("of-end").value = o.end || "";
+        document.getElementById("of-cidade").value = o.cidade || "";
+        document.getElementById("of-uf").value = o.uf || "";
+        document.getElementById("of-cep").value = o.cep || "";
     }
-    o = OFICINAS[key];
-    if (!o) return;
-    document.getElementById("of-nome").value = o.nome;
-    document.getElementById("of-prop").value = o.prop;
-    document.getElementById("of-email").value = o.email;
-    document.getElementById("of-tel").value = o.tel;
-    document.getElementById("of-cnpj").value = o.cnpj;
-    document.getElementById("of-horario").value = o.horario;
-    document.getElementById("of-end").value = o.end;
-    document.getElementById("of-cidade").value = o.cidade;
-    document.getElementById("of-uf").value = o.uf;
-    document.getElementById("of-cep").value = o.cep;
+    return;
 }
+
 document
     .getElementById("form-oficina")
     .addEventListener("submit", function (e) {
@@ -70,6 +67,13 @@ document
             name: document.getElementById("of-nome").value,
             email: document.getElementById("of-email").value,
             proprietario: document.getElementById("of-prop").value,
+            tel: document.getElementById("of-tel").value,
+            cnpj: document.getElementById("of-cnpj").value,
+            horario: document.getElementById("of-horario").value,
+            end: document.getElementById("of-end").value,
+            cidade: document.getElementById("of-cidade").value,
+            uf: document.getElementById("of-uf").value,
+            cep: document.getElementById("of-cep").value,
         };
         var id = document.getElementById("select-oficina").value;
         apiRequest(cadastrar ? "/cadastrarOficina" : "/oficinas/" + id, {

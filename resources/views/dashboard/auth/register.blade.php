@@ -11,9 +11,14 @@
            <label class="f"><span>Senha</span>
               <input class="input" name="password" type="password" required minlength="8" placeholder="Mín. 8 caracteres" autocomplete="new-password">
             </label>  
+              <label class="f"><span>Confirmar senha</span>
+            <input class="input" name="password_confirmation" type="password" required minlength="8" placeholder="Digite a senha novamente" autocomplete="new-password">
+          </label>
           <button class="btn primary" type="submit">Criar conta e continuar</button>
         </form>
         <p class="auth-alt">Já tem conta?
           <button type="button" onclick="showAuth('login')">Fazer login</button>
         </p>
       </section>
+
+
