@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OficinaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,11 +13,6 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
-
-// Exibe a página inicial do site.
-Route::get('/', function () {
-    return view('welcome');
-});
 
 // Exibe o formulário de login.
 Route::get('/login', function () {
@@ -37,4 +33,13 @@ Route::get('/cadastrarOficina', function () {
 Route::get('/editarOficina', function () {
     return view('editarOficina');
 });
+
+// Telas do painel renderizadas pelo controlador da oficina.
+Route::get('/', [OficinaController::class, 'dashboard'])->name('dashboard');
+Route::get('/dashboard', [OficinaController::class, 'dashboard'])->name('dashboard.inicio');
+Route::get('/dashboard/ordens', [OficinaController::class, 'ordens'])->name('dashboard.ordens');
+Route::get('/dashboard/ordens/detalhe', [OficinaController::class, 'detalheOrdem'])->name('dashboard.ordens.detalhe');
+Route::get('/dashboard/clientes', [OficinaController::class, 'clientes'])->name('dashboard.clientes');
+Route::get('/dashboard/veiculos', [OficinaController::class, 'veiculos'])->name('dashboard.veiculos');
+Route::get('/dashboard/oficina', [OficinaController::class, 'oficina'])->name('dashboard.oficina');
 

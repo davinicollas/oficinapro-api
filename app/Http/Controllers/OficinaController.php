@@ -7,6 +7,41 @@ use Illuminate\Http\Request;
 
 class OficinaController extends Controller
 {
+    public function dashboard()
+    {
+        return $this->tela('dashboard');
+    }
+
+    public function ordens()
+    {
+        return $this->tela('ordens');
+    }
+
+    public function detalheOrdem()
+    {
+        return $this->tela('os-detalhe');
+    }
+
+    public function clientes()
+    {
+        return $this->tela('clientes');
+    }
+
+    public function veiculos()
+    {
+        return $this->tela('veiculos');
+    }
+
+    public function oficina()
+    {
+        return $this->tela('oficina');
+    }
+
+    private function tela(string $tela)
+    {
+        return view('dashboard', ['telaInicial' => $tela]);
+    }
+
     public function index(Request $request)
     {
         return response()->json([
@@ -58,6 +93,6 @@ class OficinaController extends Controller
         return response()->json([
             'message' => 'Oficina criada com sucesso!',
             'oficina' => $oficina,
-        ]);
+        ], 201);
     }
 }
