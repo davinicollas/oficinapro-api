@@ -173,6 +173,7 @@ function entrar(destino, usuario) {
                 preencherOficina(select.value);
             }
             carregarClientes(1);
+            carregarVeiculos(1);
         })
         .catch(function () {});
     showView(destino || "dashboard");

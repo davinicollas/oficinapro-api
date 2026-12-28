@@ -10,7 +10,7 @@
           <p class="card-sub" style="margin-bottom:20px" id="oficina-sub">Essas informações aparecem nas ordens de serviço impressas.</p>
 
           <label class="f" id="campo-select-oficina"><span>Selecione a oficina</span>
-            <select class="input" id="select-oficina" onchange="preencherOficina(this.value); carregarClientes(1)">
+            <select class="input" id="select-oficina" onchange="preencherOficina(this.value); carregarClientes(1); carregarVeiculos(1)">
               <option value="silva">Auto Center Silva — Belo Horizonte/MG</option>
               <option value="centro">Oficina do Centro — Contagem/MG</option>
             </select>

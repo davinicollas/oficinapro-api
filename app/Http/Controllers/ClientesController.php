@@ -29,7 +29,7 @@ class ClientesController extends Controller
         $oficina = $this->oficinaDoUsuario($request, (int) $data['oficina_id']);
         abort_unless($oficina, 404, 'Oficina não encontrada.');
 
-        $clientes = Clientes::where('oficina_id', $oficina->id)
+        $clientes = Clientes::withCount('veiculos')->where('oficina_id', $oficina->id)
             ->when($data['search'] ?? null, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -39,7 +39,7 @@ class ClientesController extends Controller
                 });
             })
             ->orderBy('name')
-            ->paginate(10);
+            ->paginate((int) ($data['per_page'] ?? 10));
 
         return response()->json($clientes);
     }

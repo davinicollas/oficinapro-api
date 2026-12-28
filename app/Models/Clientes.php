@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Clientes extends Model
 {
@@ -23,4 +24,9 @@ class Clientes extends Model
         'excluido',
         'email'
     ];
+
+    public function veiculos(): HasMany
+    {
+        return $this->hasMany(Veiculos::class, 'cliente_id');
+    }
 }

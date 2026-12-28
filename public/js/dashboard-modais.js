@@ -43,20 +43,38 @@ document
     .getElementById("form-veiculo")
     .addEventListener("submit", function (e) {
         e.preventDefault();
-        var km = document.getElementById("nv-km").value;
-        VEICULOS.unshift({
-            modelo:
-                document.getElementById("nv-marca").value +
-                " " +
-                document.getElementById("nv-modelo").value,
-            placa: document.getElementById("nv-placa").value.toUpperCase(),
-            cliente: document.getElementById("nv-cliente").value,
-            ano: document.getElementById("nv-ano").value,
-            cor: document.getElementById("nv-cor").value || "—",
-            km: km ? Number(km).toLocaleString("pt-BR") + " km" : "—",
+        var form = e.target;
+        var id = document.getElementById("veiculo-id").value;
+        var error = document.getElementById("veiculos-form-error");
+        var kmValue = document.getElementById("nv-km").value;
+        var payload = {
+            oficina_id: oficinaSelecionada(),
+            cliente_id: document.getElementById("nv-cliente").value,
+            marca: document.getElementById("nv-marca").value.trim(),
+            modelo: document.getElementById("nv-modelo").value.trim(),
+            placa: document.getElementById("nv-placa").value.trim().toUpperCase(),
+            ano: Number(document.getElementById("nv-ano").value),
+            cor: document.getElementById("nv-cor").value.trim() || null,
+            km: kmValue ? Number(kmValue) : null,
+        };
+        error.textContent = "";
+        var submit = form.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        apiRequest(id ? "/veiculos/" + id : "/veiculos", {
+            method: id ? "PUT" : "POST",
+            body: JSON.stringify(payload),
+        }).then(function () {
+            fecharModal("modal-veiculo");
+            form.reset();
+            document.getElementById("veiculo-id").value = "";
+            document.getElementById("veiculo-modal-titulo").textContent = "Novo veículo";
+            submit.textContent = "Cadastrar veículo";
+            toast(id ? "Veículo atualizado com sucesso." : "Veículo cadastrado com sucesso.");
+            carregarVeiculos(VEICULOS_META.current_page || 1);
+            carregarClientes(CLIENTES_META.current_page || 1);
+        }).catch(function (requestError) {
+            error.textContent = requestError.message;
+        }).finally(function () {
+            submit.disabled = false;
         });
-        renderVeiculos();
-        fecharModal("modal-veiculo");
-        e.target.reset();
-        toast("Veículo cadastrado com sucesso!");
     });

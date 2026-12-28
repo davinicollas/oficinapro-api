@@ -3,10 +3,10 @@
         <div class="toolbar">
           <div class="search">
             <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-            <input class="input" type="search" placeholder="Buscar por placa, modelo ou dono…" oninput="filtrarTabela(this,'tabela-veiculos')">
+            <input class="input" id="busca-veiculos" type="search" placeholder="Buscar por placa, modelo ou dono…" oninput="filtrarTabela(this,'tabela-veiculos')">
           </div>
           <div class="spacer"></div>
-          <button class="btn primary" onclick="abrirModal('modal-veiculo')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo veículo</button>
+          <button class="btn primary" onclick="abrirModalVeiculos()"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo veículo</button>
         </div>
         <div class="card table-wrap">
           <table class="responsive" id="tabela-veiculos">
@@ -14,11 +14,8 @@
             <tbody></tbody>
           </table>
           <div class="pagination">
-            <span class="info">Mostrando x de xd veículos</span>
-            <button aria-label="Página anterior">‹</button><button class="active">1</button>
-            <button onclick="toast('Paginação do Laravel: $veiculos->links()')">2</button>
-            <button onclick="toast('Paginação do Laravel: $veiculos->links()')">3</button>
-            <button aria-label="Próxima página">›</button>
+            <span class="info">Nenhum veículo encontrado</span>
+            <div class="controls"></div>
           </div>
         </div>
       </section>
