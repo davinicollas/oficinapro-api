@@ -3,6 +3,7 @@
 use App\Models\Oficina;
 use App\Models\User;
 use App\Http\Controllers\OficinaController;
+use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 
@@ -60,6 +61,11 @@ Route::middleware('auth:sanctum')->get('/oficinas', [OficinaController::class, '
 Route::middleware('auth:sanctum')->put('/oficinas/{id}', [OficinaController::class, 'update']);
 
 Route::middleware('auth:sanctum')->post('/cadastrarOficina', [OficinaController::class, 'insert']);
+
+Route::middleware('auth:sanctum')->get('/clientes', [ClientesController::class, 'index']);
+Route::middleware('auth:sanctum')->post('/clientes', [ClientesController::class, 'insert']);
+Route::middleware('auth:sanctum')->put('/clientes/{id}', [ClientesController::class, 'update']);
+Route::middleware('auth:sanctum')->delete('/clientes/{id}', [ClientesController::class, 'destroy']);
 
 // Confirma acesso quando o token possui as duas abilities requeridas.
 Route::get('/orders', function () {

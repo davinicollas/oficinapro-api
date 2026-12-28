@@ -99,20 +99,9 @@ class OficinaController extends Controller
             'cep'     => ['nullable', 'string', 'max:9']
         ]);
 
-        $oficina = Oficina::create([
+        $oficina = Oficina::create(array_merge($data, [
             'user_id' => $request->user()->id,
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'proprietario' => $data['proprietario'] ?? null,
-            'tel'    => $data['tel'] ?? null,
-            'cnpj'    => $data['cnpj'] ?? null,
-            'horario'    => $data['horario'] ?? null,
-            'end'    => $data['end'] ?? null,
-            'cidade'    => $data['cidade'] ?? null,
-            'uf'    => $data['uf'] ?? null,
-            'cep'    => $data['cep'] ?? null,
-
-        ]);
+        ]));
 
         return response()->json([
             'message' => 'Oficina criada com sucesso!',

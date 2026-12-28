@@ -172,6 +172,7 @@ function entrar(destino, usuario) {
                 }).join("");
                 preencherOficina(select.value);
             }
+            carregarClientes(1);
         })
         .catch(function () {});
     showView(destino || "dashboard");
@@ -270,6 +271,7 @@ document
     });
 
 if (localStorage.getItem(API_TOKEN_KEY)) {
+    document.getElementById("auth-wrap").classList.add("hidden");
     apiRequest("/user")
         .then(function (user) {
             entrar(window.INITIAL_VIEW || "dashboard", user);
@@ -278,6 +280,10 @@ if (localStorage.getItem(API_TOKEN_KEY)) {
         })
         .catch(function () {
             localStorage.removeItem(API_TOKEN_KEY);
+            document.getElementById("auth-wrap").classList.remove("hidden");
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("bottom-nav").classList.add("hidden");
+            showAuth("login");
         });
 }
 

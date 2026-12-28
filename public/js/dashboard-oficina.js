@@ -86,7 +86,10 @@ document
                         ? "Oficina cadastrada com sucesso!"
                         : "Dados da oficina atualizados!",
                 );
-                if (data.oficina) OFICINAS_API.push(data.oficina);
+                if (data.oficina) {
+                    OFICINAS_API.push(data.oficina);
+                    carregarClientes(1);
+                }
                 if (cadastrar) {
                     oficinaTab("editar");
                 }
