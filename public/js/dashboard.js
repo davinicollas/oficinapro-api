@@ -174,6 +174,7 @@ function entrar(destino, usuario) {
             }
             carregarClientes(1);
             carregarVeiculos(1);
+            if (typeof carregarOrdens === "function") carregarOrdens();
         })
         .catch(function () {});
     showView(destino || "dashboard");

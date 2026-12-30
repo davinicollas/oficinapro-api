@@ -1,9 +1,15 @@
 /* ================= oficina ================= */
 function oficinaTab(which) {
     var cadastrar = which === "cadastrar";
-    document.getElementById("tab-cadastrar").classList.toggle("active", cadastrar);
-    document.getElementById("tab-editar").classList.toggle("active", !cadastrar);
-    document.getElementById("campo-select-oficina").classList.toggle("hidden", cadastrar);
+    document
+        .getElementById("tab-cadastrar")
+        .classList.toggle("active", cadastrar);
+    document
+        .getElementById("tab-editar")
+        .classList.toggle("active", !cadastrar);
+    document
+        .getElementById("campo-select-oficina")
+        .classList.toggle("hidden", cadastrar);
     document.getElementById("oficina-titulo").textContent = cadastrar
         ? "Cadastrar nova oficina"
         : "Dados da oficina";
@@ -15,7 +21,16 @@ function oficinaTab(which) {
         : "Salvar alterações";
 
     if (cadastrar) {
-        ["of-nome", "of-prop", "of-email", "of-tel", "of-cnpj", "of-end", "of-cidade", "of-cep"].forEach(function (id) {
+        [
+            "of-nome",
+            "of-prop",
+            "of-email",
+            "of-tel",
+            "of-cnpj",
+            "of-end",
+            "of-cidade",
+            "of-cep",
+        ].forEach(function (id) {
             document.getElementById(id).value = "";
         });
         document.getElementById("of-horario").value = "Seg a sex, 8h às 18h";
@@ -58,60 +73,71 @@ function atualizarSelecaoOficinas(oficinaSelecionadaId) {
     if (oficinaSelecionadaId) select.value = String(oficinaSelecionadaId);
 }
 
-document.getElementById("form-oficina").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var form = event.target;
-    var cadastrar = document.getElementById("tab-cadastrar").classList.contains("active");
-    var select = document.getElementById("select-oficina");
-    var id = select ? select.value : "";
-    if (!cadastrar && !id) {
-        toast("Selecione uma oficina para editar.");
-        return;
-    }
-
-    var payload = {
-        name: document.getElementById("of-nome").value.trim(),
-        email: document.getElementById("of-email").value.trim(),
-        proprietario: document.getElementById("of-prop").value.trim(),
-        tel: document.getElementById("of-tel").value.trim(),
-        cnpj: document.getElementById("of-cnpj").value.trim(),
-        horario: document.getElementById("of-horario").value.trim(),
-        end: document.getElementById("of-end").value.trim(),
-        cidade: document.getElementById("of-cidade").value.trim(),
-        uf: document.getElementById("of-uf").value,
-        cep: document.getElementById("of-cep").value.trim(),
-    };
-    var submit = document.getElementById("oficina-salvar");
-    submit.disabled = true;
-
-    apiRequest(cadastrar ? "/cadastrarOficina" : "/oficinas/" + id, {
-        method: cadastrar ? "POST" : "PUT",
-        body: JSON.stringify(payload),
-    }).then(function (response) {
-        var saved = response.oficina;
-        if (saved) {
-            var index = OFICINAS_API.findIndex(function (item) {
-                return String(item.id) === String(saved.id);
-            });
-            if (index === -1) OFICINAS_API.push(saved);
-            else OFICINAS_API[index] = saved;
-            atualizarSelecaoOficinas(saved.id);
-            preencherOficina(saved.id);
-            carregarClientes(1);
-            carregarVeiculos(1);
+document
+    .getElementById("form-oficina")
+    .addEventListener("submit", function (event) {
+        event.preventDefault();
+        var form = event.target;
+        var cadastrar = document
+            .getElementById("tab-cadastrar")
+            .classList.contains("active");
+        var select = document.getElementById("select-oficina");
+        var id = select ? select.value : "";
+        if (!cadastrar && !id) {
+            toast("Selecione uma oficina para editar.");
+            return;
         }
-        toast(cadastrar ? "Oficina cadastrada com sucesso!" : "Dados da oficina atualizados!");
-        oficinaTab("editar");
-        showView("dashboard");
-    }).catch(function (error) {
-        toast(error.message);
-    }).finally(function () {
-        submit.disabled = false;
+
+        var payload = {
+            name: document.getElementById("of-nome").value.trim(),
+            email: document.getElementById("of-email").value.trim(),
+            proprietario: document.getElementById("of-prop").value.trim(),
+            tel: document.getElementById("of-tel").value.trim(),
+            cnpj: document.getElementById("of-cnpj").value.trim(),
+            horario: document.getElementById("of-horario").value.trim(),
+            end: document.getElementById("of-end").value.trim(),
+            cidade: document.getElementById("of-cidade").value.trim(),
+            uf: document.getElementById("of-uf").value,
+            cep: document.getElementById("of-cep").value.trim(),
+        };
+        var submit = document.getElementById("oficina-salvar");
+        submit.disabled = true;
+
+        apiRequest(cadastrar ? "/cadastrarOficina" : "/oficinas/" + id, {
+            method: cadastrar ? "POST" : "PUT",
+            body: JSON.stringify(payload),
+        })
+            .then(function (response) {
+                var saved = response.oficina;
+                if (saved) {
+                    var index = OFICINAS_API.findIndex(function (item) {
+                        return String(item.id) === String(saved.id);
+                    });
+                    if (index === -1) OFICINAS_API.push(saved);
+                    else OFICINAS_API[index] = saved;
+                    atualizarSelecaoOficinas(saved.id);
+                    preencherOficina(saved.id);
+                    carregarClientes(1);
+                    carregarVeiculos(1);
+                }
+                toast(
+                    cadastrar
+                        ? "Oficina cadastrada com sucesso!"
+                        : "Dados da oficina atualizados!",
+                );
+                oficinaTab("editar");
+                showView("dashboard");
+            })
+            .catch(function (error) {
+                toast(error.message);
+            })
+            .finally(function () {
+                submit.disabled = false;
+            });
     });
-});
 
 /* ================= init ================= */
 renderOS();
 renderClientes();
 renderVeiculos();
-renderItens(ITENS_PADRAO);
+renderItens();

@@ -7,6 +7,7 @@ use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\VeiculosController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OrdensController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -72,6 +73,12 @@ Route::middleware('auth:sanctum')->get('/veiculos', [VeiculosController::class, 
 Route::middleware('auth:sanctum')->post('/veiculos', [VeiculosController::class, 'store']);
 Route::middleware('auth:sanctum')->put('/veiculos/{id}', [VeiculosController::class, 'update']);
 Route::middleware('auth:sanctum')->delete('/veiculos/{id}', [VeiculosController::class, 'destroy']);
+
+Route::middleware('auth:sanctum')->get('/ordens-servico', [OrdensController::class, 'index']);
+Route::middleware('auth:sanctum')->post('/ordens-servico', [OrdensController::class, 'store']);
+Route::middleware('auth:sanctum')->get('/ordens-servico/{id}', [OrdensController::class, 'show']);
+Route::middleware('auth:sanctum')->put('/ordens-servico/{id}', [OrdensController::class, 'update']);
+Route::middleware('auth:sanctum')->delete('/ordens-servico/{id}', [OrdensController::class, 'destroy']);
 
 // Confirma acesso quando o token possui as duas abilities requeridas.
 Route::get('/orders', function () {
