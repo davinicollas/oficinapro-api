@@ -75,6 +75,7 @@ Route::middleware('auth:sanctum')->put('/veiculos/{id}', [VeiculosController::cl
 Route::middleware('auth:sanctum')->delete('/veiculos/{id}', [VeiculosController::class, 'destroy']);
 
 Route::middleware('auth:sanctum')->get('/ordens-servico', [OrdensController::class, 'index']);
+Route::middleware('auth:sanctum')->get('/ordens-servico/resumo', [OrdensController::class, 'resumo']);
 Route::middleware('auth:sanctum')->post('/ordens-servico', [OrdensController::class, 'store']);
 Route::middleware('auth:sanctum')->get('/ordens-servico/{id}', [OrdensController::class, 'show']);
 Route::middleware('auth:sanctum')->put('/ordens-servico/{id}', [OrdensController::class, 'update']);

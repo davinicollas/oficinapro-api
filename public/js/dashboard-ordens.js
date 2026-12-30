@@ -364,6 +364,7 @@ document
                 toast(data.message);
                 showView("ordens");
                 carregarOrdens();
+                if (typeof carregarResumoOficina === "function") carregarResumoOficina();
             })
             .catch(function (error) {
                 toast(error.message);

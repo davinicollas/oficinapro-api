@@ -3,13 +3,13 @@
         <div class="kpis">
           <div class="card kpi">
             <div class="kpi-top">OS abertas<span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg></span></div>
-            <div class="num">x</div>
-            <div class="delta"><b>X</b> com entrega até amanhã</div>
+            <div class="num" id="dashboard-os-abertas">0</div>
+            <div class="delta">Ordens não concluíídas nesta oficina</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top">Clientes<span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/></svg></span></div>
-            <div class="num">X</div>
-            <div class="delta"><b>X</b> novos este mês</div>
+            <div class="kpi-top">Serviços<span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/></svg></span></div>
+            <div class="num" id="dashboard-servicos">0</div>
+            <div class="delta">Itens de mão de obra nas ordens</div>
           </div>
           <div class="card kpi">
             <div class="kpi-top">Veículos<span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M4 16 5.6 9.5A2 2 0 0 1 7.5 8h9a2 2 0 0 1 1.9 1.5L20 16M4 16h16M4 16v3M20 16v3"/></svg></span></div>
@@ -39,12 +39,12 @@
 
           <div class="card card-pad">
             <h3>OS por status</h3>
-            <p class="card-sub">12 ordens em aberto</p>
+            <p class="card-sub" id="dashboard-total-ordens">0 ordens nesta oficina</p>
             <div class="status-rows">
-              <div class="status-row"><div class="sr-top"><span>Abertas</span><b>3</b></div><div class="meter"><i style="width:25%;background:var(--blue)"></i></div></div>
-              <div class="status-row"><div class="sr-top"><span>Em andamento</span><b>5</b></div><div class="meter"><i style="width:42%;background:var(--accent)"></i></div></div>
-              <div class="status-row"><div class="sr-top"><span>Aguardando peça</span><b>2</b></div><div class="meter"><i style="width:17%;background:var(--purple)"></i></div></div>
-              <div class="status-row"><div class="sr-top"><span>Concluídas hoje</span><b>2</b></div><div class="meter"><i style="width:17%;background:var(--green)"></i></div></div>
+              <div class="status-row"><div class="sr-top"><span>Abertas</span><b id="dashboard-status-aberta">0</b></div><div class="meter"><i id="dashboard-bar-aberta" style="width:0%;background:var(--blue)"></i></div></div>
+              <div class="status-row"><div class="sr-top"><span>Em andamento</span><b id="dashboard-status-andamento">0</b></div><div class="meter"><i id="dashboard-bar-andamento" style="width:0%;background:var(--accent)"></i></div></div>
+              <div class="status-row"><div class="sr-top"><span>Aguardando peça</span><b id="dashboard-status-peca">0</b></div><div class="meter"><i id="dashboard-bar-peca" style="width:0%;background:var(--purple)"></i></div></div>
+              <div class="status-row"><div class="sr-top"><span>Concluídas</span><b id="dashboard-status-concluida">0</b></div><div class="meter"><i id="dashboard-bar-concluida" style="width:0%;background:var(--green)"></i></div></div>
             </div>
           </div>
         </div>

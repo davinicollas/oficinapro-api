@@ -136,6 +136,30 @@ function showAuth(which) {
         .classList.toggle("hidden", which !== "register");
     window.scrollTo({ top: 0 });
 }
+function carregarResumoOficina() {
+    var oficinaId = document.getElementById("select-oficina")?.value;
+    if (!oficinaId) return;
+    apiRequest("/ordens-servico/resumo?oficina_id=" + encodeURIComponent(oficinaId))
+        .then(function (resumo) {
+            var abertos = Number(resumo.ordens.aberta || 0) + Number(resumo.ordens.andamento || 0) + Number(resumo.ordens.peca || 0);
+            var total = Number(resumo.total_ordens || 0);
+            var setText = function (id, value) {
+                var element = document.getElementById(id);
+                if (element) element.textContent = value;
+            };
+            setText("dashboard-os-abertas", abertos);
+            setText("dashboard-servicos", Number(resumo.total_servicos || 0));
+            setText("dashboard-total-ordens", total + (total === 1 ? " ordem nesta oficina" : " ordens nesta oficina"));
+            setText("sidebar-total-ordens", total);
+            ["aberta", "andamento", "peca", "concluida"].forEach(function (status) {
+                var quantidade = Number(resumo.ordens[status] || 0);
+                setText("dashboard-status-" + status, quantidade);
+                var barra = document.getElementById("dashboard-bar-" + status);
+                if (barra) barra.style.width = (total ? quantidade * 100 / total : 0) + "%";
+            });
+        })
+        .catch(function (error) { toast(error.message); });
+}
 function entrar(destino, usuario) {
     document.getElementById("auth-wrap").classList.add("hidden");
     document.getElementById("app-shell").classList.remove("hidden");
@@ -175,6 +199,7 @@ function entrar(destino, usuario) {
             carregarClientes(1);
             carregarVeiculos(1);
             if (typeof carregarOrdens === "function") carregarOrdens();
+            carregarResumoOficina();
         })
         .catch(function () {});
     showView(destino || "dashboard");
@@ -238,6 +263,7 @@ function apiRequest(path, options) {
 function formPayload(form) {
     return Object.fromEntries(new FormData(form).entries());
 }
+document.getElementById("select-oficina")?.addEventListener("change", carregarResumoOficina);
 document.getElementById("form-login").addEventListener("submit", function (e) {
     e.preventDefault();
     apiRequest("/login", {

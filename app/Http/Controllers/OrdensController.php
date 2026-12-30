@@ -12,6 +12,31 @@ use Illuminate\Validation\Rule;
 
 class OrdensController extends Controller
 {
+    public function resumo(Request $request)
+    {
+        $filters = $request->validate(['oficina_id' => ['required', 'integer']]);
+        $oficina = $this->oficinaDoUsuario($request, (int) $filters['oficina_id']);
+        abort_unless($oficina, 404, 'Oficina não encontrada.');
+
+        $ordens = OrdemServico::where('oficina_id', $oficina->id);
+        $porStatus = (clone $ordens)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        return response()->json([
+            'total_ordens' => (clone $ordens)->count(),
+            'ordens' => [
+                'aberta' => (int) ($porStatus['aberta'] ?? 0),
+                'andamento' => (int) ($porStatus['andamento'] ?? 0),
+                'peca' => (int) ($porStatus['peca'] ?? 0),
+                'concluida' => (int) ($porStatus['concluida'] ?? 0),
+            ],
+            'total_servicos' => DB::table('itens_ordem_servico')
+                ->join('ordens_servico', 'ordens_servico.id', '=', 'itens_ordem_servico.ordem_servico_id')
+                ->where('ordens_servico.oficina_id', $oficina->id)
+                ->where('itens_ordem_servico.tipo', 'mao')
+                ->sum('itens_ordem_servico.quantidade'),
+        ]);
+    }
+
     public function index(Request $request)
     {
         $filters = $request->validate([
